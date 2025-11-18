@@ -1,0 +1,146 @@
+/* ===========================
+   FONTE GLOBAL
+=========================== */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+/* ===========================
+   BACKGROUND E TEXTO GLOBAL
+=========================== */
+body {
+  background: #f7f7f7;
+  color: #333;
+  line-height: 1.6;
+}
+
+/* ===========================
+   TÍTULOS
+=========================== */
+h1, h2, h3 {
+  color: #ff6b8b;
+  font-weight: 600;
+}
+
+/* ===========================
+   BOTÕES GLOBAIS
+=========================== */
+button {
+  background: #ff87a0;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: 0.25s ease;
+}
+
+button:hover {
+  background: #ff6b8b;
+}
+
+/* Para botões desabilitados */
+button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+/* ===========================
+   INPUTS
+=========================== */
+input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  margin-bottom: 12px;
+  outline: none;
+  transition: 0.2s;
+}
+
+input:focus {
+  border-color: #ff6b8b;
+}
+
+/* ===========================
+   CARD (PRODUTOS / PEDIDOS)
+=========================== */
+.card {
+  background: white;
+  border-radius: 14px;
+  padding: 20px;
+  width: 240px;
+  box-shadow: 0px 3px 15px rgba(0,0,0,0.07);
+  transition: 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0px 6px 20px rgba(0,0,0,0.12);
+}
+
+/* Imagens nos cards */
+.card-img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+/* ===========================
+   NAVBAR PADRÃO
+=========================== */
+nav {
+  background: white;
+  padding: 14px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #eee;
+  position: sticky;
+  top: 0;
+  z-index: 999;
+}
+
+nav a {
+  text-decoration: none;
+  color: #555;
+  font-weight: 500;
+  margin-left: 20px;
+  transition: 0.2s;
+}
+
+nav a:hover {
+  color: #ff6b8b;
+}
+
+/* Título da navbar */
+nav h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+/* Botão sair */
+.navbar-btn {
+  background: #ff6b8b;
+  padding: 8px 14px;
+  border-radius: 6px;
+  color: white;
+  cursor: pointer;
+}
+
+/* ===========================
+   CONTAINER GERAL
+=========================== */
+.container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 40px 20px;
+}
