@@ -1,75 +1,158 @@
-# React + TypeScript + Vite
+# 🎂 Mr. Cupcakes — Sistema de Pedidos com Autenticação e Dashboard Administrativo
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+O **Mr. Cupcakes** é uma aplicação web desenvolvida como projeto acadêmico, simulando uma loja virtual de cupcakes com carrinho de compras, autenticação de usuários, sistema de pedidos e um painel administrativo para gerenciamento.
 
-Currently, two official plugins are available:
+A plataforma permite que usuários realizem cadastro, login, adicionem cupcakes ao carrinho, façam pedidos e acompanhem sua compra.  
+Administradores possuem acesso a um dashboard especial para visualizar e atualizar o status dos pedidos.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## React Compiler
+## 🚀 **Tecnologias Utilizadas**
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+### **Frontend**
+- React.js (Vite)
+- React Router DOM
+- Context API (gerenciamento do carrinho)
+- CSS puro (customizado)
 
-Note: This will impact Vite dev & build performances.
+### **Backend como serviço**
+- Supabase  
+  - Autenticação  
+  - Banco de Dados  
+  - Policies (RLS)  
+  - Storage (imagens dos cupcakes)
 
-## Expanding the ESLint configuration
+### **Outras libs**
+- @supabase/supabase-js
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+---
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## 🎯 **Principais Funcionalidades**
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### 🛍️ **Cliente**
+- Cadastro e login de usuários
+- Cadastro inclui **endereço**
+- Listagem de cupcakes com imagens
+- Adicionar produtos ao carrinho
+- Escolha de forma de pagamento:
+  - PIX
+  - Boleto
+  - Cartão de crédito (simulação)
+- Checkout simulando compra
+- Acompanhamento dos seus pedidos no **Dashboard do Cliente**
+- Logout
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+---
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### 🛠️ **Administração**
+- Login como admin
+- Dashboard exclusivo com:
+  - Listagem de todos os pedidos
+  - Nome do cliente, itens, valor total, método de pagamento, status
+  - Botão para atualizar o status:
+    - "Pendente"
+    - "Preparando"
+    - "Enviado"
+    - "Concluído"
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+---
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## 🗂️ **Modelagem do Banco — Supabase**
+
+### **Tabela: produtos**
+| Campo     | Tipo     |
+|-----------|----------|
+| id        | integer (PK) |
+| nome      | text |
+| preco     | numeric |
+| imagem    | text ([URL Supabase Storage](https://supabase.com/dashboard/project/nuuuibrssufskdibozky/storage/files)) |
+
+---
+
+### **Tabela: clientes**
+| Campo     | Tipo |
+|-----------|------|
+| id        | uuid (PK) |
+| user_id   | uuid (FK → auth.users.id) |
+| cpf       | text |
+| endereco  | text |
+| cidade    | text |
+
+RLS ativa — somente o próprio usuário e admins podem ver.
+
+---
+
+### **Tabela: pedidos**
+| Campo          | Tipo |
+|----------------|------|
+| id             | integer (PK) |
+| cliente_id     | uuid (FK clientes.id) |
+| total          | numeric |
+| pagamento      | text |
+| status         | text |
+| criado_em      | timestamp |
+
+---
+
+### **Tabela: itens_pedido**
+| Campo         | Tipo |
+|---------------|------|
+| id            | integer (PK) |
+| pedido_id     | integer (FK pedidos.id) |
+| produto_id    | integer (FK produtos.id) |
+| quantidade    | integer |
+| preco_unitario| numeric |
+
+---
+
+### **Tabela: admins**
+| Campo | Tipo |
+|--------|------|
+| id     | uuid (FK → auth.users.id) |
+
+> Usuários administradores são gerenciados manualmente inserindo o `user_id` na tabela `admins`.
+
+---
+
+## 🧭 **Fluxo do Usuário**
+
+1. Acessa Home → vê cupcakes
+2. Faz login/cadastro
+3. Adiciona produtos ao carrinho
+4. Vai ao checkout
+5. Escolhe método de pagamento (simulação)
+6. Pedido é registrado no Supabase
+7. Usuário acompanha no dashboard
+8. Admin vê todos os pedidos e altera status
+
+---
+
+## 📦 **Instalação e Execução Local**
+
+### 1️⃣ Clonar o repositório
+
+```bash
+git clone https://github.com/RicSD/mr-cupcakes.git
+cd mr-cupcakes
+
+## 📦 **Estrutura do Projeto**
+
+src/
+ ├─ components/
+ │   ├─ Navbar.jsx
+ │   ├─ Footer.jsx
+ │   └─ ProtectedRoute.jsx
+ ├─ pages/
+ │   ├─ Home.jsx
+ │   ├─ Login.jsx
+ │   ├─ Cadastro.jsx
+ │   ├─ Carrinho.jsx
+ │   ├─ Checkout.jsx
+ │   ├─ Dashboard.jsx
+ │   └─ AdminDashboard.jsx
+ ├─ context/
+ │   └─ CartContext.jsx
+ ├─ supabaseClient.js
+ ├─ App.jsx
+ └─ main.jsx
+
