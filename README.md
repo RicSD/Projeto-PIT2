@@ -129,7 +129,6 @@ RLS ativa — somente o próprio usuário e admins podem ver.
 
 ## 📦 **Instalação e Execução Local**
 
-### 1️⃣ Clonar o repositório
 
 ```bash
 git clone https://github.com/RicSD/mr-cupcakes.git
