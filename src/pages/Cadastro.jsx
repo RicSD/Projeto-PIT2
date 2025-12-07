@@ -1,24 +1,22 @@
 import { useState } from "react";
 import { supabase } from "../supabaseClient";
-import { Link } from "react-router-dom";
 
 export default function Cadastro() {
   const [cpf, setCpf] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [endereco, setEndereco] = useState("");
+  const [cidade, setCidade] = useState("");
   const [mensagem, setMensagem] = useState("");
 
-  function validarSenha(senha) {
-    return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d@$!%*?&]{8,}$/.test(senha);
-  }
+  const validarSenha = (senha) =>
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d@$!%*?&]{8,}$/.test(senha);
 
-  async function cadastrar(e) {
+  const cadastrar = async (e) => {
     e.preventDefault();
 
     if (!validarSenha(senha)) {
-      setMensagem(
-        "A senha deve ter 8 caracteres, incluindo maiúscula, minúscula e número."
-      );
+      setMensagem("A senha deve ter ao menos 8 caracteres, letras maiúsculas, minúsculas e números.");
       return;
     }
 
@@ -28,66 +26,43 @@ export default function Cadastro() {
     });
 
     if (error) {
-      setMensagem(error.message);
+      setMensagem("Erro: " + error.message);
       return;
     }
 
-    await supabase.from("clientes").insert([{ cpf, user_id: data.user.id }]);
+    const user = data.user;
 
-    setMensagem("Cadastro realizado! Faça login.");
-  }
+    await supabase.from("clientes").insert([
+      {
+        cpf,
+        user_id: user.id,
+        endereco,
+        cidade,
+      },
+    ]);
+
+    setMensagem("Cadastro realizado!");
+  };
 
   return (
-    <div style={{
-      display: "flex",
-      justifyContent: "center",
-      alignItems: "center",
-      height: "75vh"
-    }}>
-      <div className="card" style={{ width: "350px" }}>
-        <h2 style={{ textAlign: "center" }}>Criar Conta</h2>
+    <div className="container">
+      <h2>Criar Conta</h2>
 
-        <form onSubmit={cadastrar}>
-          <input
-            type="text"
-            placeholder="CPF"
-            value={cpf}
-            onChange={(e) => setCpf(e.target.value)}
-            required
-          />
+      <form onSubmit={cadastrar} className="card">
+        <input type="text" placeholder="CPF" value={cpf} onChange={(e) => setCpf(e.target.value)} required />
 
-          <input
-            type="email"
-            placeholder="Seu e-mail"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+        <input type="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} required />
 
-          <input
-            type="password"
-            placeholder="Crie uma senha"
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
-            required
-          />
+        <input type="password" placeholder="Senha" value={senha} onChange={(e) => setSenha(e.target.value)} required />
 
-          <button type="submit" style={{ width: "100%", marginTop: "10px" }}>
-            Cadastrar
-          </button>
-        </form>
+        <input type="text" placeholder="Endereço" value={endereco} onChange={(e) => setEndereco(e.target.value)} required />
 
-        {mensagem && (
-          <p style={{ marginTop: "10px", textAlign: "center", color: "green" }}>
-            {mensagem}
-          </p>
-        )}
+        <input type="text" placeholder="Cidade" value={cidade} onChange={(e) => setCidade(e.target.value)} required />
 
-        <p style={{ marginTop: "15px", textAlign: "center" }}>
-          Já tem conta?  
-          <Link to="/login" style={{ color: "#ff6b8b" }}> Entre aqui</Link>
-        </p>
-      </div>
+        <button type="submit">Cadastrar</button>
+      </form>
+
+      {mensagem && <p>{mensagem}</p>}
     </div>
   );
 }

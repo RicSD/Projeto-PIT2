@@ -1,0 +1,28 @@
+/* Admin.css */
+.admin-root{max-width:1100px;margin:28px auto;padding:0 16px;font-family:Inter,system-ui,Arial;color:#222}
+.admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.admin-header h1{margin:0}
+.admin-actions{display:flex;gap:8px;align-items:center}
+.input{padding:8px 10px;border-radius:8px;border:1px solid #ddd}
+.btn{padding:8px 10px;border-radius:8px;border:none;background:#ff87a0;color:#fff;cursor:pointer}
+.btn.small{padding:6px 8px;font-size:13px}
+.table-wrap{overflow:auto;border-radius:8px}
+.admin-table{width:100%;border-collapse:collapse;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,0.04)}
+.admin-table th, .admin-table td{padding:12px 10px;text-align:left;border-bottom:1px solid #f0f0f0}
+.admin-table thead th{background:#fff;font-weight:700}
+.muted{color:#777;font-size:12px}
+.badge{padding:6px 8px;border-radius:8px;color:#fff;font-weight:700}
+.status-recebido{background:#6c5ce7}
+.status-preparando{background:#fdba74}
+.status-enviado{background:#00b894}
+.status-entregue{background:#0984e3}
+.status-cancelado{background:#d63031}
+.pagination{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px}
+.modal-backdrop{position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:2000}
+.modal{background:#fff;padding:18px;border-radius:12px;max-width:900px;width:calc(100% - 40px);box-shadow:0 20px 60px rgba(0,0,0,0.2)}
+.modal-grid{display:grid;grid-template-columns:1fr 420px;gap:18px}
+.items-list{display:flex;flex-direction:column;gap:10px}
+.item-row{display:flex;gap:10px;align-items:center}
+.item-row img{width:80px;height:60px;object-fit:cover;border-radius:6px}
+.thumb-placeholder{width:80px;height:60px;background:#f0f0f0;border-radius:6px}
+@media(max-width:900px){.modal-grid{grid-template-columns:1fr}}

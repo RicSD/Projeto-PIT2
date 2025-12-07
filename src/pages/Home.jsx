@@ -1,77 +1,160 @@
+// src/pages/Home.jsx
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../supabaseClient";
 import { useCart } from "../context/CartContext";
+import { isAdmin } from "../utils/isAdmin";
+import "./Home.css";
 
 export default function Home() {
   const [produtos, setProdutos] = useState([]);
   const { addToCart } = useCart();
+  const [user, setUser] = useState(null);
+  const [admin, setAdmin] = useState(false);
+  const [loadingProducts, setLoadingProducts] = useState(true);
 
+  // sessão + checar admin
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadUser() {
+      const { data } = await supabase.auth.getSession();
+      const currentUser = data?.session?.user || null;
+      if (!mounted) return;
+      setUser(currentUser);
+
+      if (currentUser) {
+        try {
+          const adm = await isAdmin(currentUser.id);
+          if (mounted) setAdmin(adm);
+        } catch (err) {
+          console.error("Erro ao verificar isAdmin:", err);
+          if (mounted) setAdmin(false);
+        }
+      } else {
+        if (mounted) setAdmin(false);
+      }
+    }
+
+    loadUser();
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      const u = session?.user || null;
+      setUser(u);
+
+      (async () => {
+        if (u) {
+          const adm = await isAdmin(u.id);
+          setAdmin(adm);
+        } else {
+          setAdmin(false);
+        }
+      })();
+    });
+
+    return () => {
+      mounted = false;
+      try { listener.subscription.unsubscribe(); } catch (e) {}
+    };
+  }, []);
+
+  // produtos
   useEffect(() => {
     async function carregarProdutos() {
-      const { data } = await supabase.from("produtos").select("*");
-      setProdutos(data || []);
+      setLoadingProducts(true);
+      const { data, error } = await supabase
+        .from("produtos")
+        .select("*")
+        .order("id", { ascending: true });
+
+      if (error) {
+        console.error("Erro ao carregar produtos:", error);
+        setProdutos([]);
+      } else {
+        setProdutos(data || []);
+      }
+      setLoadingProducts(false);
     }
+
     carregarProdutos();
   }, []);
 
   return (
-    <div className="container" style={{ textAlign: "center" }}>
-      <h1>Bem-vindo à Mr. Cupcakes 🍰</h1>
-      <p style={{ fontSize: "18px", marginBottom: "30px" }}>
-        Cupcakes deliciosos feitos com carinho todos os dias.
-      </p>
+    <div className="home-root">
+      <header className="hero">
+        <div className="hero-inner">
+          <h1 className="hero-title">Bem-vindo à <span>Mr. Cupcakes</span> 🍰</h1>
+          <p className="hero-sub">Cupcakes deliciosos feitos com carinho todos os dias.</p>
 
-      {/* Botões de acesso rápido */}
-      <div style={{ marginBottom: "30px" }}>
-        <Link to="/login">
-          <button style={{ marginRight: 10 }}>Entrar</button>
-        </Link>
+          {/* CTAs: escondem se o usuário já estiver logado (Navbar já tem ações) */}
+          {!user && (
+            <div className="hero-ctas">
+              <Link to="/login" className="btn btn-primary">Entrar</Link>
+              <Link to="/cadastro" className="btn btn-ghost">Cadastrar</Link>
+              <Link to="/carrinho" className="btn btn-outline">🛒 Ver Carrinho</Link>
+            </div>
+          )}
 
-        <Link to="/cadastro">
-          <button style={{ marginRight: 10 }}>Cadastrar</button>
-        </Link>
+          {/* Usuário logado — mostrar Minha Conta / Admin */}
+          {user && (
+            <div className="hero-ctas">
+              <Link to="/dashboard" className="btn btn-primary">Minha Conta</Link>
+              <Link to="/carrinho" className="btn btn-outline">🛒 Ver Carrinho</Link>
+              {admin && (
+                <Link to="/admin" className="btn btn-admin">Painel Admin ⚙️</Link>
+              )}
+            </div>
+          )}
+        </div>
+      </header>
 
-        <Link to="/carrinho">
-          <button>🛒 Ver Carrinho</button>
-        </Link>
-      </div>
+      <main className="container">
+        <h2 className="section-title">Nossos Cupcakes</h2>
 
-      <h2>Nossos Cupcakes</h2>
+        {loadingProducts ? (
+          <p className="center">Carregando produtos...</p>
+        ) : produtos.length === 0 ? (
+          <p className="center">Ainda não há produtos cadastrados.</p>
+        ) : (
+          <section className="grid">
+            {produtos.map((item) => (
+              <article key={item.id} className="card">
+                <div className="card-media">
+                  {item.imagem ? (
+                    <img src={item.imagem} alt={item.nome} className="card-img" />
+                  ) : (
+                    <div className="card-placeholder">Sem imagem</div>
+                  )}
+                </div>
 
-      {/* GRID DE PRODUTOS */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
-          gap: "30px",
-          marginTop: "30px",
-        }}
-      >
-        {produtos.map((item) => (
-          <div key={item.id} className="card" style={{ margin: "auto" }}>
-            
-            {/* Se tiver imagem */}
-            {item.imagem && (
-              <img
-                src={item.imagem}
-                alt={item.nome}
-                className="card-img"
-              />
-            )}
+                <div className="card-body">
+                  <h3 className="card-title">{item.nome}</h3>
+                  <p className="card-price">R$ {Number(item.preco).toFixed(2)}</p>
 
-            <h3>{item.nome}</h3>
-
-            <p style={{ fontWeight: "bold", fontSize: "18px" }}>
-              R$ {item.preco}
-            </p>
-
-            <button onClick={() => addToCart(item)} style={{ marginTop: "10px" }}>
-              Comprar
-            </button>
-          </div>
-        ))}
-      </div>
+                  <div className="card-actions">
+                    <button
+                      onClick={() => {
+                        addToCart(item);
+                        // subtile feedback customizado
+                        const previous = document.querySelector(".toast-temp");
+                        if (previous) previous.remove();
+                        const toast = document.createElement("div");
+                        toast.className = "toast-temp";
+                        toast.textContent = `${item.nome} adicionado ao carrinho`;
+                        document.body.appendChild(toast);
+                        setTimeout(() => toast.remove(), 1500);
+                      }}
+                      className="btn btn-buy"
+                    >
+                      Comprar
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </section>
+        )}
+      </main>
     </div>
   );
 }

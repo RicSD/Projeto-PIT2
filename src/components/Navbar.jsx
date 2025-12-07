@@ -1,26 +1,65 @@
+// src/components/Navbar.jsx
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../supabaseClient";
 import { useCart } from "../context/CartContext";
 import { useEffect, useState } from "react";
+import { isAdmin } from "../utils/isAdmin";
 
 export default function Navbar() {
   const navigate = useNavigate();
   const { cart } = useCart();
   const [user, setUser] = useState(null);
+  const [adminVisible, setAdminVisible] = useState(false);
 
-  // Detectar usuário logado
+  // Detectar usuário logado e checar se é admin
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setUser(data.session?.user || null);
+    let mounted = true;
+
+    async function loadSession() {
+      const { data } = await supabase.auth.getSession();
+      const currentUser = data?.session?.user || null;
+      if (!mounted) return;
+      setUser(currentUser);
+
+      if (currentUser) {
+        try {
+          const adm = await isAdmin(currentUser.id);
+          if (mounted) setAdminVisible(adm);
+        } catch (err) {
+          console.error("Erro ao verificar isAdmin:", err);
+          if (mounted) setAdminVisible(false);
+        }
+      } else {
+        if (mounted) setAdminVisible(false);
+      }
+    }
+
+    loadSession();
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      const sUser = session?.user || null;
+      setUser(sUser);
+
+      // re-check admin visibility on auth change
+      (async () => {
+        if (sUser) {
+          const adm = await isAdmin(sUser.id);
+          setAdminVisible(adm);
+        } else {
+          setAdminVisible(false);
+        }
+      })();
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        setUser(session?.user || null);
+    return () => {
+      mounted = false;
+      // safe unsubscribe
+      try {
+        listener?.subscription?.unsubscribe?.();
+      } catch (e) {
+        // ignore
       }
-    );
-
-    return () => listener.subscription.unsubscribe();
+    };
   }, []);
 
   async function sair() {
@@ -58,6 +97,12 @@ export default function Navbar() {
             <Link to="/dashboard" style={{ textDecoration: "none", color: "white" }}>
               Dashboard
             </Link>
+
+            {adminVisible && (
+              <Link to="/admin" style={{ textDecoration: "none", color: "white", fontWeight: "700" }}>
+                Admin
+              </Link>
+            )}
 
             <button
               onClick={sair}

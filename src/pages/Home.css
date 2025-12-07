@@ -1,0 +1,66 @@
+/* Home.css - estilos da Home */
+
+/* variáveis simples */
+:root{
+  --pink: #ff87a0;
+  --pink-dark:#ff5c84;
+  --muted:#f7f7f7;
+  --text:#222;
+  --card-bg:#ffffff;
+  --shadow: 0 6px 18px rgba(0,0,0,0.06);
+  --radius: 12px;
+}
+
+*{box-sizing:border-box}
+body{font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; color:var(--text); margin:0}
+
+/* HERO */
+.hero{
+  background: linear-gradient(180deg, #ffd6df 0%, #ffeef2 60%);
+  padding: 56px 16px;
+  text-align:center;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+.hero-inner{max-width:980px;margin:0 auto}
+.hero-title{font-size:36px;margin:0 0 8px;color:var(--pink-dark);font-weight:800}
+.hero-title span{color:#333}
+.hero-sub{margin:0 0 20px;color:#555;font-size:18px}
+
+/* CTA buttons */
+.hero-ctas{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:16px}
+.btn{padding:10px 18px;border-radius:10px;border:0; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:8px}
+.btn-primary{background:var(--pink-dark); color:#fff; font-weight:700; box-shadow: var(--shadow)}
+.btn-ghost{background:transparent; color:var(--pink-dark); border:2px solid rgba(255,92,132,0.12)}
+.btn-outline{background:#fff;color:var(--pink-dark); border:1px solid rgba(0,0,0,0.06)}
+.btn-admin{background:#333;color:#fff; padding:10px 16px}
+.btn-buy{background:var(--pink); color:#fff; padding:8px 12px; border-radius:8px}
+
+/* layout container */
+.container{max-width:1100px;margin:36px auto;padding:0 16px}
+
+/* section title */
+.section-title{color:var(--pink-dark); text-align:center; font-size:28px; margin-bottom:18px}
+
+/* grid de produtos */
+.grid{display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:22px}
+.card{background:var(--card-bg); border-radius: var(--radius); box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column; height:100%}
+.card-media{width:100%; height:160px; background: #fafafa; display:flex; align-items:center; justify-content:center}
+.card-img{width:100%; height:100%; object-fit:cover}
+.card-placeholder{color:#999}
+.card-body{padding:14px; display:flex; flex-direction:column; gap:8px; flex:1}
+.card-title{margin:0; font-size:18px}
+.card-price{margin:0; color:#333; font-weight:700}
+.card-actions{margin-top:auto; display:flex; justify-content:flex-end}
+
+/* center text */
+.center{text-align:center; color:#666}
+
+/* toast temporário */
+.toast-temp{position:fixed; right:18px; bottom:18px; background: #111; color:#fff; padding:10px 14px; border-radius:8px; box-shadow:var(--shadow); z-index:2000; opacity:0.95}
+
+/* responsivo */
+@media (max-width:600px){
+  .hero-title{font-size:26px}
+  .grid{gap:14px}
+  .btn{padding:8px 12px}
+}

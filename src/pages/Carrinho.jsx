@@ -10,7 +10,6 @@ export default function Carrinho() {
     <div className="container">
       <h1>Seu Carrinho 🛒</h1>
 
-      {/* Carrinho vazio */}
       {cart.length === 0 && (
         <div style={{ textAlign: "center", marginTop: 40 }}>
           <p style={{ fontSize: "18px" }}>Seu carrinho está vazio.</p>
@@ -20,7 +19,6 @@ export default function Carrinho() {
         </div>
       )}
 
-      {/* Lista de itens */}
       {cart.length > 0 && (
         <>
           <div
@@ -31,9 +29,9 @@ export default function Carrinho() {
               marginTop: "30px",
             }}
           >
-            {cart.map((item) => (
+            {cart.map((item, idx) => (
               <div
-                key={item.id}
+                key={`${item.id}-${idx}`}
                 className="card"
                 style={{
                   display: "flex",
@@ -43,26 +41,42 @@ export default function Carrinho() {
                   borderRadius: "12px",
                 }}
               >
-                <div>
-                  <h3 style={{ marginBottom: "5px" }}>{item.nome}</h3>
-                  <p style={{ fontWeight: "500" }}>R$ {item.preco}</p>
+                <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+                  {item.imagem ? (
+                    <img
+                      src={item.imagem}
+                      alt={item.nome}
+                      style={{ width: 80, height: 80, objectFit: "cover", borderRadius: 8 }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: 80,
+                        height: 80,
+                        background: "#f0f0f0",
+                        borderRadius: 8,
+                      }}
+                    />
+                  )}
+
+                  <div>
+                    <h3 style={{ marginBottom: 6 }}>{item.nome}</h3>
+                    <p style={{ fontWeight: "500" }}>R$ {Number(item.preco).toFixed(2)}</p>
+                  </div>
                 </div>
 
-                <button
-                  onClick={() => removeFromCart(item.id)}
-                  style={{
-                    background: "#ff6b8b",
-                    borderRadius: "6px",
-                    padding: "8px 12px",
-                  }}
-                >
-                  Remover
-                </button>
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  <button
+                    onClick={() => removeFromCart(item.id)}
+                    style={{ background: "#ff6b8b", padding: "8px 12px", borderRadius: 6 }}
+                  >
+                    Remover
+                  </button>
+                </div>
               </div>
             ))}
           </div>
 
-          {/* Total e botões */}
           <div
             className="card"
             style={{
